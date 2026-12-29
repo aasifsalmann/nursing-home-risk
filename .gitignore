@@ -1,0 +1,5 @@
+.venv/
+data/
+__pycache__/
+# personal notes, not part of the project
+docs/study_guide*
