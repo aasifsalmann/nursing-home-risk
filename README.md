@@ -4,7 +4,7 @@
 
 This project uses public Medicare data to rank nursing homes by their chance of a serious violation (actual harm or immediate jeopardy to residents) at their next standard health inspection.
 
-**Status:** in progress. The data, the first models and the staffing test are done. A comparison of similar homes across states, the final 2026 test and a Power BI dashboard are next.
+**Status:** in progress. The data, the first models, the staffing test and the state comparison are done. The final 2026 test and a Power BI dashboard are next.
 
 ## Results so far
 Models learn from inspections through 2024 and are compared on 10,091 inspections from 2025. The table shows the share of homes with a serious violation that land in the riskiest 10%. Random guessing gets about 10%.
@@ -24,6 +24,26 @@ Models learn from inspections through 2024 and are compared on 10,091 inspection
 - **State matters most.** Five states (IL, MI, MD, NC, CO) make up 57% of flagged homes but 14% of 2025 inspections.
 
 The 2025 results were used to compare models, so they may be slightly optimistic. The 2026 inspections are saved for one final test, and no model has used them.
+
+## Main finding: similar homes, very different odds by state
+The model takes the same national mix of homes and estimates their average chance of a serious violation if every one were in a given state (18,900 inspections, 2023-2025).
+
+| State | Serious / inspections | Actual rate | Adjusted for size and staffing | 95% range | Also adjusted for past violations |
+|---|---|---|---|---|---|
+| Utah | 48 / 143 | 33.6% | 36.8% | 29.5-45.9% | 35.5% |
+| Colorado | 94 / 311 | 30.2% | 30.5% | 26.0-35.5% | 28.7% |
+| Illinois | 249 / 1,011 | 24.6% | 23.0% | 20.2-25.5% | 24.4% |
+| *All homes* | *18,900 inspections* | *12.6%* | | | |
+| California | 114 / 1,519 | 7.5% | 8.3% | 6.8-9.9% | 6.9% |
+| Pennsylvania | 55 / 756 | 7.3% | 6.7% | 5.3-8.4% | 7.6% |
+| Arizona | 2 / 190 | 1.1% | 2.2% | 1.4-3.3% | 2.4% |
+
+- **Adjusting barely shrinks the gaps.** Size, staffing and past violations explain little of why states differ.
+- **The gaps last.** States that ranked high in 2023-24 mostly ranked high again in 2025 (rank correlation 0.75).
+- **They are not noise.** The spread between states is over three times the largest spread seen when state labels were shuffled 40 times.
+- **What this does not prove:** the cause. Stricter inspectors, worse care, sicker residents or state rules could each play a part.
+
+The table shows six examples from the 38 states with at least 100 inspections. Utah and Arizona are the highest and lowest, and both have few inspections, so their exact rates are uncertain. The model pulls small states slightly toward the average, which is why Arizona's adjusted rate is above its actual one.
 
 ## How it avoids using the future
 - Every input uses only records dated before the inspection.
@@ -54,8 +74,9 @@ python scripts/03_logistic.py
 python scripts/04_staffing.py
 python scripts/02_build.py sql/04_add_staffing.sql
 python scripts/05_staffing_model.py
+python scripts/06_states.py
 ```
 
-Checks: `check_03.py features`, `check_03.py model`, `check_05.py` and `check_05_auc.py` in `scripts/`.
+Checks: `check_03.py features`, `check_03.py model`, `check_05.py`, `check_05_auc.py` and `check_06.py` in `scripts/`.
 
 **Tools:** SQL (DuckDB), Python, pandas, scikit-learn
