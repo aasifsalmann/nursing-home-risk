@@ -100,8 +100,9 @@ python scripts/05_staffing_model.py
 python scripts/06_states.py
 python scripts/07_final_test.py final
 python scripts/08_errors.py
+python scripts/09_dashboard_data.py
 ```
 
-Checks: `check_03.py features`, `check_03.py model`, `check_05.py`, `check_05_auc.py`, `check_06.py` and `check_07.py` in `scripts/`.
+Checks: `check_03.py features`, `check_03.py model`, `check_05.py`, `check_05_auc.py`, `check_06.py`, `check_07.py` and `check_09.py` in `scripts/`.
 
 **Tools:** SQL (DuckDB), Python, pandas, scikit-learn

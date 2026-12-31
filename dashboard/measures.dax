@@ -1,0 +1,54 @@
+// Create each one with Modeling > New measure. Format the rates as percentages.
+
+// ---- Page 1: which homes to check first ----
+Inspected = COUNTROWS(inspections_2026)
+
+Flagged = SUM(inspections_2026[Flagged in state])
+
+Flagged and serious =
+CALCULATE(COUNTROWS(inspections_2026),
+    inspections_2026[Flagged in state] = 1,
+    inspections_2026[Serious violation found] = 1) + 0
+
+Flagged hit rate = DIVIDE([Flagged and serious], [Flagged])
+
+Overall serious rate = DIVIDE(SUM(inspections_2026[Serious violation found]), [Inspected])
+
+Result =
+IF(SELECTEDVALUE(inspections_2026[Serious violation found]) = 1, "Serious violation", "None found")
+
+// ---- Page 2: state gaps ----
+State actual rate =
+VAR n = SUM(states[Inspections])
+RETURN IF(n >= 100, DIVIDE(SUM(states[Serious]), n))
+
+State adjusted rate = IF(HASONEVALUE(states[State]), MAX(states[Adjusted rate]))
+
+National average =
+CALCULATE(DIVIDE(SUM(states[Serious]), SUM(states[Inspections])), ALL(states))
+
+Map label = SELECTEDVALUE(states[State])
+
+Map color =
+VAR r = [State actual rate]
+RETURN
+SWITCH(TRUE(),
+    ISBLANK([Map label]), "#ffffff",
+    ISBLANK(r), "#efefef",
+    r < 0.05, "#cce3fd",
+    r < 0.10, "#9dc8f7",
+    r < 0.15, "#6aabf1",
+    r < 0.20, "#338ced",
+    r < 0.25, "#1b64be",
+    "#0e3d7e")
+
+Map text color =
+VAR r = [State actual rate]
+RETURN IF(r >= 0.20, "#ffffff", "#191919")
+
+// ---- Page 3: how good is the model ----
+Score nationally = SUM(scores[Caught nationally])
+
+Score within state = SUM(scores[Caught within state])
+
+Score color = IF(SELECTEDVALUE(scores[Method]) = "Final model", "#257de0", "#8c8c8c")

@@ -1,0 +1,12 @@
+{
+  "name": "Nursing Home Risk",
+  "dataColors": ["#257de0", "#8c8c8c", "#191919", "#84b9f3", "#c2c2c2", "#0f4a96"],
+  "background": "#ffffff",
+  "foreground": "#191919",
+  "tableAccent": "#191919",
+  "textClasses": {
+    "title": {"fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#191919"},
+    "label": {"fontFace": "Segoe UI", "fontSize": 10, "color": "#666666"},
+    "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#191919"}
+  }
+}
