@@ -1,6 +1,7 @@
-// Create each one with Modeling > New measure. Format the rates as percentages.
+// scripts/10_build_dashboard.py reads this file and puts each formula in the table named above it.
 
 // ---- Page 1: which homes to check first ----
+// table: inspections_2026
 Inspected = COUNTROWS(inspections_2026)
 
 Flagged = SUM(inspections_2026[Flagged in state])
@@ -14,10 +15,15 @@ Flagged hit rate = DIVIDE([Flagged and serious], [Flagged])
 
 Overall serious rate = DIVIDE(SUM(inspections_2026[Serious violation found]), [Inspected])
 
+// These two must stay blank when a home is filtered out. Otherwise the list shows every state.
+Serious before =
+SWITCH(SELECTEDVALUE(inspections_2026[Serious last time]), 1, "Yes", 0, "No")
+
 Result =
-IF(SELECTEDVALUE(inspections_2026[Serious violation found]) = 1, "Serious violation", "None found")
+SWITCH(SELECTEDVALUE(inspections_2026[Serious violation found]), 1, "Serious violation", 0, "None found")
 
 // ---- Page 2: state gaps ----
+// table: states
 State actual rate =
 VAR n = SUM(states[Inspections])
 RETURN IF(n >= 100, DIVIDE(SUM(states[Serious]), n))
@@ -47,6 +53,7 @@ VAR r = [State actual rate]
 RETURN IF(r >= 0.20, "#ffffff", "#191919")
 
 // ---- Page 3: how good is the model ----
+// table: scores
 Score nationally = SUM(scores[Caught nationally])
 
 Score within state = SUM(scores[Caught within state])

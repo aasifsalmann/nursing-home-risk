@@ -4,7 +4,12 @@
 
 This project uses public Medicare data to rank nursing homes by their chance of a serious violation (actual harm or immediate jeopardy to residents) at their next standard health inspection.
 
-**Status:** in progress. The modeling and the final test are done. A Power BI dashboard is next.
+## Dashboard
+A three-page [Power BI dashboard](dashboard/README.md) shows which homes to check first in each state, how states differ, and how well the model did.
+
+![State gaps page: a map and a chart of serious violation rates by state](docs/images/state_gaps.jpg)
+
+![Model results page: final test scores and what the model gets wrong](docs/images/model_results.jpg)
 
 ## Final test on 2026
 The [test plan](docs/final_test_plan.md) was committed before any model was run on 2026. The model learned from 20,359 inspections through 2025 and was scored once on 7,437 inspections from January to July 2026, of which 779 (10.5%) found a serious violation.
@@ -101,8 +106,9 @@ python scripts/06_states.py
 python scripts/07_final_test.py final
 python scripts/08_errors.py
 python scripts/09_dashboard_data.py
+python scripts/10_build_dashboard.py "C:/Users/you/Documents/NursingHomeRisk"
 ```
 
 Checks: `check_03.py features`, `check_03.py model`, `check_05.py`, `check_05_auc.py`, `check_06.py`, `check_07.py` and `check_09.py` in `scripts/`.
 
-**Tools:** SQL (DuckDB), Python, pandas, scikit-learn
+**Tools:** SQL (DuckDB), Python, pandas, scikit-learn, Power BI (DAX)

@@ -85,6 +85,7 @@ def main():
     g = t.assign(group=pd.qcut(t.model, 5, labels=False) + 1).groupby("group")
     c = g.agg(predicted=("model", "mean"), actual=("serious_next", "mean"), n=("model", "size")).reset_index()
     c.columns = ["Risk group", "Predicted", "Actual", "Inspections"]
+    c["Risk group"] = ["1 (lowest)", "2", "3", "4", "5 (highest)"]
     c.round(4).to_csv(OUT / "calibration.csv", index=False)
     print("wrote", *[f"{f.name} ({f.stat().st_size // 1024} KB)" for f in sorted(OUT.glob("*.csv"))])
 
