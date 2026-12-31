@@ -1,18 +1,22 @@
 # Nursing Home Risk Model
 
-**If you could look closely at only 10% of U.S. nursing homes, which ones should you pick?**
+**If you could only look closely at 10% of U.S. nursing homes, which ones would you pick?**
 
-This project uses public Medicare data to rank nursing homes by their chance of a serious violation (actual harm or immediate jeopardy to residents) at their next standard health inspection.
+Inspectors can't be everywhere, so I wanted to see if public Medicare data could point them to the right homes. This model ranks nursing homes by how likely they are to get a serious violation at their next standard inspection. "Serious" means a resident was actually harmed or was in immediate jeopardy.
+
+**The short version:** within a state, the model picks homes better than going by the last inspection. Across the whole country, it's not clearly better than just knowing how each state usually does. The biggest finding is how much the state itself matters.
 
 ## Dashboard
-A three-page [Power BI dashboard](dashboard/README.md) shows which homes to check first in each state, how states differ, and how well the model did.
+I put the results in a three-page [Power BI dashboard](dashboard/README.md).
 
 ![State gaps page: a map and a chart of serious violation rates by state](docs/images/state_gaps.jpg)
 
 ![Model results page: final test scores and what the model gets wrong](docs/images/model_results.jpg)
 
-## Final test on 2026
-The [test plan](docs/final_test_plan.md) was committed before any model was run on 2026. The model learned from 20,359 inspections through 2025 and was scored once on 7,437 inspections from January to July 2026, of which 779 (10.5%) found a serious violation.
+## Did it work?
+Partly. The model learned from 20,359 inspections through 2025. Then it got one shot at 7,437 inspections from January to July 2026, and 779 of those (10.5%) found a serious violation. The [test plan](docs/final_test_plan.md) was locked in before any model touched the 2026 data, so there was no going back to make the score look better.
+
+This is the share of serious violations each method catches if you only check 10% of homes:
 
 | Method | Top 10% nationally | Top 10% within each state | AUC |
 |---|---|---|---|
@@ -20,40 +24,24 @@ The [test plan](docs/final_test_plan.md) was committed before any model was run 
 | State's past rate only | 24.0% | 5.2% | 0.651 |
 | **Final model** | **26.2%** | **19.5%** | **0.695** |
 
-- **Nationally, the model did not clearly beat the state's past rate.** The gain was 2.2 points, with a 95% range of -0.3 to +5.2. The plan required the whole range to be above zero.
-- **Within a state, it is clearly better than looking at the last inspection:** 5.3 points more (+2.8 to +7.9).
-- **27.5% of flagged homes had a serious violation,** against 10.5% of all homes.
-- Including the later, incomplete months of 2026 gives nearly the same scores. [Full output](results/final_test_2026.txt)
+- **Within a state, it's a real improvement.** It caught 5.3 points more than going by the last inspection (95% range +2.8 to +7.9).
+- **Nationally, I can't call it a win.** It beat the state rate by 2.2 points, but the range runs from -0.3 to +5.2. The plan said the whole range had to be above zero, and it wasn't.
+- **Being flagged does mean something.** 27.5% of the homes it flagged nationally had a serious violation, against 10.5% of all homes.
 
-### What it gets wrong
-- **It misses about three out of four homes with a serious violation** (575 of 779).
-- **It mostly looks in strict states.** It caught 46% of serious cases in the third of inspections with the highest past state rates, and 1% in the lowest third.
-- **Many misses gave little warning.** 67% had no serious violation at their last inspection or in recent complaints, against 26% of the homes it caught.
-- **It is not better at finding the worst cases.** 32% of missed homes had immediate jeopardy, the most severe level, against 23% of caught homes.
+The later months of 2026 weren't fully reported yet, so they're not in the main test. Adding them barely changes the scores. The [full output](results/final_test_2026.txt) has both.
 
-[Full error analysis](results/error_analysis_2026.txt)
+### Where it falls short
+- It misses about three out of four homes with a serious violation (575 of 779).
+- It mostly looks at strict states. It caught 46% of serious cases in the third of inspections with the highest past state rates, and only 1% in the lowest third.
+- A lot of the misses came out of nowhere: 67% had no serious violation last time or in recent complaints. For the homes it caught, that was 26%.
+- It isn't better at finding the worst cases. 32% of the homes it missed had immediate jeopardy, the most severe level, against 23% of the ones it caught.
 
-## Choosing the model on 2025
-Models learn from inspections through 2024 and are compared on 10,091 inspections from 2025. The table shows the share of homes with a serious violation that land in the riskiest 10%. Random guessing gets about 10%.
+There's more in the [error analysis](results/error_analysis_2026.txt).
 
-| Method | Top 10% nationally | Top 10% within each state | AUC |
-|---|---|---|---|
-| Last inspection only | 14.3% | 12.5% | 0.534 |
-| State's past rate only | 17.9% | 5.5% | 0.612 |
-| Logistic regression: past inspections, state, complaints | 21.2% | 14.4% | 0.647 |
-| + home size | 21.2% | 15.5% | 0.653 |
-| **+ home size and staffing** | **21.5%** | **15.5%** | **0.660** |
-| Random forest, same data | 20.5% | 14.1% | 0.652 |
+## The state matters a lot
+About a third of inspections in Utah found a serious violation. In Arizona, it was about 1 in 100.
 
-- **The model beats simple rules, but modestly.** About 25% of flagged homes had a serious violation, against 11.5% of all homes.
-- **Staffing is related to violations but barely changes the list.** The lowest-staffed homes for their state had serious violations 15.7% of the time, the highest-staffed 9.9% (2023-2025). The gain in the top-10% score is small enough to be luck.
-- **The random forest did not win,** so the simpler model stays.
-- **State matters most.** Five states (IL, MI, MD, NC, CO) make up 57% of flagged homes but 14% of 2025 inspections.
-
-These 2025 results were used to choose the model. The 2026 test above is the fair score.
-
-## Main finding: similar homes, very different odds by state
-The model takes the same national mix of homes and estimates their average chance of a serious violation if every one were in a given state (18,900 inspections, 2023-2025).
+The obvious guess is that some states just have bigger homes or fewer nurses. To check, the model takes the same national mix of homes and asks what would happen if they were all in one state. The gaps barely moved.
 
 | State | Serious / inspections | Actual rate | Adjusted for size and staffing | 95% range | Also adjusted for past violations |
 |---|---|---|---|---|---|
@@ -65,15 +53,14 @@ The model takes the same national mix of homes and estimates their average chanc
 | Pennsylvania | 55 / 756 | 7.3% | 6.7% | 5.3-8.4% | 7.6% |
 | Arizona | 2 / 190 | 1.1% | 2.2% | 1.4-3.3% | 2.4% |
 
-- **Adjusting barely shrinks the gaps.** Size, staffing and past violations explain little of why states differ.
-- **The gaps last.** States that ranked high in 2023-24 mostly ranked high again in 2025 (rank correlation 0.75).
-- **They are not noise.** The spread between states is over three times the largest spread seen when state labels were shuffled 40 times.
-- **What this does not prove:** the cause. Stricter inspectors, worse care, sicker residents or state rules could each play a part.
+It isn't a fluke either. States that were high in 2023-24 were mostly high again in 2025 (rank correlation 0.75), and the real gaps are over three times bigger than anything that showed up when the state labels were shuffled 40 times.
 
-The table shows six examples from the 38 states with at least 100 inspections. Utah and Arizona are the highest and lowest, and both have few inspections, so their exact rates are uncertain. The model pulls small states slightly toward the average, which is why Arizona's adjusted rate is above its actual one.
+**What I don't know is why.** It could be stricter inspectors, worse care, sicker residents or state rules. This data can't tell them apart.
 
-## Side question: do for-profit homes get more serious violations?
-Slightly, and the gap goes away once homes are compared at the same size and staffing (18,900 inspections, 2023-2025).
+These are six examples from the 38 states with at least 100 inspections, all from 2023-2025. Utah and Arizona are the two extremes, but neither has many inspections, so don't take their exact numbers too seriously. The model also pulls small states a little toward the average, which is why Arizona's adjusted rate is higher than its actual one.
+
+## Are for-profit homes worse?
+A little, but it's not that simple.
 
 | Comparison | For-profit | Nonprofit | Gap in points (95% range) |
 |---|---|---|---|
@@ -82,33 +69,50 @@ Slightly, and the gap goes away once homes are compared at the same size and sta
 | Same states and size | 12.7% | 12.0% | +0.8 (-0.8 to +2.0) |
 | Same states, size and staffing | 12.4% | 13.3% | -0.9 (-2.6 to +0.6) |
 
-- **For-profit homes are bigger and have fewer nurse hours.** The typical one has 80 residents and 3.5 nurse hours per resident per day, against 59 and 4.2 at nonprofits.
-- **This does not mean ownership is irrelevant.** Owners choose staffing levels, so lower staffing may be part of how ownership matters. This data cannot settle that.
-- **Location matters far more.** The ownership gap is about 2 points. The gap between the highest and lowest states is over 30.
-- Ownership is as of November 2026, so some homes had a different owner when inspected.
+For-profit homes tend to be bigger, with fewer nurses to go around. The typical one has 80 residents and 3.5 nurse hours per resident per day. At nonprofits it's 59 residents and 4.2 hours. Compare homes with similar size and staffing, and there's no clear gap left.
 
-## How it avoids using the future
-- Every input uses only records dated before the inspection.
-- Staffing files come out months late, so each inspection sees only the newest file that was already public.
-- State rates are running rates of past inspections only.
-- `check_03.py` rebuilds 400 rows independently from the raw events and compares them. `check_03.py features 2026 2026` does the same for the test year.
+That doesn't let owners off the hook, though. They decide how many nurses to hire, so low staffing could be exactly how ownership matters. And next to the gap of more than 30 points between states, 2 points is small. (Ownership is from November 2026, so some homes had a different owner when they were inspected.)
 
-## Limits
-- Violations and state results are treated as known the day after they happen, though publishing takes longer. Hiding the newest 60 days, a check added after the final test, gave almost the same score (26.3%).
-- It predicts what inspectors cite, which is not the same as how safe a home is. States may differ in strictness, in quality of care, or both.
-- It covers only homes still open in November 2026.
-- Complaint records start in November 2023, so earlier inspections have incomplete complaint history.
-- It is a learning project, not advice for choosing a nursing home.
+## How I picked the model
+Each option learned from inspections through 2024 and was compared on 10,091 inspections from 2025.
+
+| Method | Top 10% nationally | Top 10% within each state | AUC |
+|---|---|---|---|
+| Last inspection only | 14.3% | 12.5% | 0.534 |
+| State's past rate only | 17.9% | 5.5% | 0.612 |
+| Logistic regression: past inspections, state, complaints | 21.2% | 14.4% | 0.647 |
+| + home size | 21.2% | 15.5% | 0.653 |
+| **+ home size and staffing** | **21.5%** | **15.5%** | **0.660** |
+| Random forest, same data | 20.5% | 14.1% | 0.652 |
+
+The random forest didn't beat logistic regression, so the simpler model won. Staffing helped less than you might expect. The lowest-staffed homes for their state do get more serious violations (15.7%, against 9.9% for the highest-staffed), but adding staffing barely changed which homes got flagged.
+
+These scores helped choose the model, so the 2026 test is the one to trust.
+
+## No peeking at the future
+It's easy to fool yourself with this kind of data, so:
+- Every input only uses records from before the inspection date.
+- Staffing files come out months late, so each inspection only sees the newest file that was already public.
+- State rates only count past inspections.
+- `check_03.py` rebuilds 400 rows from the raw records and compares them. `check_03.py features 2026 2026` does the same for the test year.
+
+One shortcut: violations count as known the day after they happen, but publishing them takes longer. Hiding the newest 60 days gave almost the same score (26.3%). I added that check after the final test.
+
+## Keep in mind
+- This predicts what inspectors write up, which isn't the same as how safe a home is.
+- It only includes homes that were still open in November 2026.
+- Complaint records start in November 2023, so older inspections are missing some history.
+- It's a student project. Please don't use it to choose a nursing home.
 
 ## Data
-All public, from the Centers for Medicare & Medicaid Services:
+It's all public, from the Centers for Medicare & Medicaid Services:
 - [Provider Data Catalog](https://data.cms.gov/provider-data/topics/nursing-homes), November 2026: health citations, survey dates, provider information
-- [Payroll Based Journal Daily Nurse Staffing](https://data.cms.gov/quality-of-care/payroll-based-journal-daily-nurse-staffing), Q2 2022 to Q1 2026 (about 4 GB, reduced to 8 MB)
+- [Payroll Based Journal Daily Nurse Staffing](https://data.cms.gov/quality-of-care/payroll-based-journal-daily-nurse-staffing), Q2 2022 to Q1 2026 (about 4 GB, boiled down to 8 MB)
 
-The data files are not stored in this repository.
+The data files are too big to keep in this repo.
 
-## Run it
-Put `NH_HealthCitations_Nov2026.csv`, `NH_SurveyDates_Nov2026.csv` and `NH_ProviderInfo_Nov2026.csv` in `data/raw/`, then run from the project folder:
+## Run it yourself
+Put `NH_HealthCitations_Nov2026.csv`, `NH_SurveyDates_Nov2026.csv` and `NH_ProviderInfo_Nov2026.csv` in `data/raw/`, then run these from the project folder:
 
 ```
 pip install -r requirements.txt
@@ -125,6 +129,6 @@ python scripts/09_dashboard_data.py
 python scripts/10_build_dashboard.py "C:/Users/you/Documents/NursingHomeRisk"
 ```
 
-Checks: `check_03.py features`, `check_03.py model`, `check_05.py`, `check_05_auc.py`, `check_06.py`, `check_07.py`, `check_09.py` and `check_11.py` in `scripts/`.
+The `check_*.py` files in `scripts/` test the main steps.
 
-**Tools:** SQL (DuckDB), Python, pandas, scikit-learn, Power BI (DAX)
+**Built with:** SQL (DuckDB), Python, pandas, scikit-learn, Power BI (DAX)
