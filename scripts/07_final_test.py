@@ -3,11 +3,14 @@
 Usage: python scripts/07_final_test.py rehearse   (2025, to prove this code matches step 5)
        python scripts/07_final_test.py final      (2026)
 """
+import contextlib
 import importlib
+import io
 import sys
 
 import numpy as np
 import pandas as pd
+from joblib import Parallel, delayed
 from sklearn.metrics import roc_auc_score
 
 sys.path.insert(0, "scripts")
@@ -43,16 +46,24 @@ def report(title, n_train, t):
     print(g.agg(predicted=("model", "mean"), actual=("serious_next", "mean")).round(3).to_string())
 
 
+def report_text(*job):
+    """report() as text, so the three reports can run at the same time and still print in order."""
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        report(*job)
+    return out.getvalue().rstrip("\n")
+
+
 def main():
     if sys.argv[1:] == ["rehearse"]:
         report("REHEARSAL on 2025 (should match step 5)", *predict(2024, 2025))
     elif sys.argv[1:] == ["final"]:
         n, t = predict(2025, 2026)
-        report("MAIN TEST: January-July 2026", n, t[t.inspection_date < "2026-08-01"])
-        report("All 2026 inspections (later months incomplete)", n, t)
         n24, old = predict(2024, 2026)
-        report("Model trained through 2024, January-July 2026", n24, old[old.inspection_date < "2026-08-01"])
-        t.to_parquet("data/final_test_2026.parquet")
+        jobs = [("MAIN TEST: January-July 2026", n, t[t.inspection_date < "2026-08-01"]),
+                ("All 2026 inspections (later months incomplete)", n, t),
+                ("Model trained through 2024, January-July 2026", n24, old[old.inspection_date < "2026-08-01"])]
+        print("\n".join(Parallel(n_jobs=3)(delayed(report_text)(*j) for j in jobs)))
+        t.to_csv("data/final_test_2026.csv", index=False)
     else:
         sys.exit(__doc__)
 

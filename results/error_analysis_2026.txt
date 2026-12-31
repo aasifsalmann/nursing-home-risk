@@ -1,0 +1,36 @@
+Typical home in each group
+                  homes  predicted  state_rate  prev_violations  serious_last_time  serious_complaint  residents  nurse_hours
+kind                                                                                                                         
+caught              204      0.265       0.223             10.5              0.446              0.559     85.016        3.380
+correctly passed   6119      0.092       0.114              6.0              0.088              0.155     75.413        3.755
+false alarm         539      0.245       0.214             11.0              0.371              0.499     88.608        3.432
+missed              575      0.113       0.131              7.0              0.123              0.247     77.598        3.730
+
+By the state's past rate (three equal groups of inspections)
+                n  serious  flagged  caught  share_caught
+state_group                                              
+low          2479      155        8       2         0.013
+middle       2479      202       36       8         0.040
+high         2479      422      699     194         0.460
+
+Flagged homes: top states
+{'IL': 195, 'MI': 86, 'CO': 78, 'WI': 50, 'VA': 40, 'UT': 28, 'NC': 26, 'WA': 26}
+States with inspections but no flagged home: 19 of 52
+
+Missed homes with no serious violation last time or in recent complaints: 66.8% (caught homes: 25.5%)
+
+Share with immediate jeopardy (the worst level): {'caught': 0.23, 'missed': 0.318}
+
+By type of serious violation (a home can have several)
+kind                                                        caught  missed  share_caught
+category                                                                                
+Quality of Life and Care Deficiencies                          168     456         0.269
+Freedom from Abuse, Neglect, and Exploitation Deficiencies      38      86         0.306
+Pharmacy Service Deficiencies                                   11      32         0.256
+Resident Rights Deficiencies                                     9      30         0.231
+Infection Control Deficiencies                                   7      19         0.269
+Resident Assessment and Care Planning Deficiencies               0      18         0.000
+Nursing and Physician Services Deficiencies                      1      12         0.077
+Administration Deficiencies                                      3      11         0.214
+Nutrition and Dietary Deficiencies                               5      11         0.312
+Environmental Deficiencies                                       2       5         0.286

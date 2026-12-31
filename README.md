@@ -4,9 +4,31 @@
 
 This project uses public Medicare data to rank nursing homes by their chance of a serious violation (actual harm or immediate jeopardy to residents) at their next standard health inspection.
 
-**Status:** in progress. The data, the first models, the staffing test and the state comparison are done. The final 2026 test and a Power BI dashboard are next.
+**Status:** in progress. The modeling and the final test are done. A Power BI dashboard is next.
 
-## Results so far
+## Final test on 2026
+The [test plan](docs/final_test_plan.md) was committed before any model was run on 2026. The model learned from 20,359 inspections through 2025 and was scored once on 7,437 inspections from January to July 2026, of which 779 (10.5%) found a serious violation.
+
+| Method | Top 10% nationally | Top 10% within each state | AUC |
+|---|---|---|---|
+| Last inspection only | 17.4% | 14.2% | 0.549 |
+| State's past rate only | 24.0% | 5.2% | 0.651 |
+| **Final model** | **26.2%** | **19.5%** | **0.695** |
+
+- **Nationally, the model did not clearly beat the state's past rate.** The gain was 2.2 points, with a 95% range of -0.3 to +5.2. The plan required the whole range to be above zero.
+- **Within a state, it is clearly better than looking at the last inspection:** 5.3 points more (+2.8 to +7.9).
+- **27.5% of flagged homes had a serious violation,** against 10.5% of all homes.
+- Including the later, incomplete months of 2026 gives nearly the same scores. [Full output](results/final_test_2026.txt)
+
+### What it gets wrong
+- **It misses about three out of four homes with a serious violation** (575 of 779).
+- **It mostly looks in strict states.** It caught 46% of serious cases in the third of inspections with the highest past state rates, and 1% in the lowest third.
+- **Many misses gave little warning.** 67% had no serious violation at their last inspection or in recent complaints, against 26% of the homes it caught.
+- **It is not better at finding the worst cases.** 32% of missed homes had immediate jeopardy, the most severe level, against 23% of caught homes.
+
+[Full error analysis](results/error_analysis_2026.txt)
+
+## Choosing the model on 2025
 Models learn from inspections through 2024 and are compared on 10,091 inspections from 2025. The table shows the share of homes with a serious violation that land in the riskiest 10%. Random guessing gets about 10%.
 
 | Method | Top 10% nationally | Top 10% within each state | AUC |
@@ -23,7 +45,7 @@ Models learn from inspections through 2024 and are compared on 10,091 inspection
 - **The random forest did not win,** so the simpler model stays.
 - **State matters most.** Five states (IL, MI, MD, NC, CO) make up 57% of flagged homes but 14% of 2025 inspections.
 
-The 2025 results were used to compare models, so they may be slightly optimistic. The 2026 inspections are saved for one final test, and no model has used them.
+These 2025 results were used to choose the model. The 2026 test above is the fair score.
 
 ## Main finding: similar homes, very different odds by state
 The model takes the same national mix of homes and estimates their average chance of a serious violation if every one were in a given state (18,900 inspections, 2023-2025).
@@ -49,9 +71,10 @@ The table shows six examples from the 38 states with at least 100 inspections. U
 - Every input uses only records dated before the inspection.
 - Staffing files come out months late, so each inspection sees only the newest file that was already public.
 - State rates are running rates of past inspections only.
-- `check_03.py` rebuilds 400 rows independently from the raw events and compares them.
+- `check_03.py` rebuilds 400 rows independently from the raw events and compares them. `check_03.py features 2026 2026` does the same for the test year.
 
 ## Limits
+- Violations and state results are treated as known the day after they happen, though publishing takes longer. Hiding the newest 60 days, a check added after the final test, gave almost the same score (26.3%).
 - It predicts what inspectors cite, which is not the same as how safe a home is. States may differ in strictness, in quality of care, or both.
 - It covers only homes still open in November 2026.
 - Complaint records start in November 2023, so earlier inspections have incomplete complaint history.
@@ -75,8 +98,10 @@ python scripts/04_staffing.py
 python scripts/02_build.py sql/04_add_staffing.sql
 python scripts/05_staffing_model.py
 python scripts/06_states.py
+python scripts/07_final_test.py final
+python scripts/08_errors.py
 ```
 
-Checks: `check_03.py features`, `check_03.py model`, `check_05.py`, `check_05_auc.py` and `check_06.py` in `scripts/`.
+Checks: `check_03.py features`, `check_03.py model`, `check_05.py`, `check_05_auc.py`, `check_06.py` and `check_07.py` in `scripts/`.
 
 **Tools:** SQL (DuckDB), Python, pandas, scikit-learn

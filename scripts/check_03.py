@@ -1,4 +1,4 @@
-"""Checks on step 3. Usage: python scripts/check_03.py features|model"""
+"""Checks on step 3. Usage: python scripts/check_03.py features [first_year last_year] | model"""
 import importlib, sys
 import duckdb, numpy as np, pandas as pd
 sys.path.insert(0, "scripts")
@@ -8,7 +8,8 @@ rng = np.random.default_rng(1)
 if sys.argv[1] == "features":
     # Rebuild features by hand from the raw events, using only rows dated BEFORE the inspection.
     con = duckdb.connect("data/nursing.duckdb", read_only=True)
-    t = con.execute("SELECT * FROM model_table WHERE year <= 2025").df().sample(400, random_state=1)
+    lo, hi = map(int, sys.argv[2:4] or (0, 2025))
+    t = con.execute(f"SELECT * FROM model_table WHERE year BETWEEN {lo} AND {hi} ORDER BY home_id, inspection_date").df().sample(400, random_state=1)
     v = con.execute("SELECT home_id, violation_date d, is_serious, from_standard, from_complaint FROM violations").df()
     r = con.execute("SELECT home_id, state, inspection_date d, n_serious > 0 bad FROM inspection_results JOIN homes USING (home_id)").df()
     vg, rg, sg = dict(list(v.groupby("home_id"))), dict(list(r.groupby("home_id"))), dict(list(r.groupby("state")))
