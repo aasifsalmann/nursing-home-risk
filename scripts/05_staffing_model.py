@@ -21,18 +21,18 @@ STAFF = ["nurse_hours_prd", "nurse_hours_vs_state", "rn_hours_prd", "weekend_rat
          "agency_share", "share_days_without_rn"]
 
 
-def load():
-    df = s3.load()
+def load(last_year=2025, train_through=2024):
+    df = s3.load(last_year)
     con = duckdb.connect("data/nursing.duckdb", read_only=True)
-    extra = con.execute("""SELECT home_id, inspection_date, avg_residents, staffing_age_days,
+    extra = con.execute(f"""SELECT home_id, inspection_date, avg_residents, staffing_age_days,
                                   nurse_hours_prd, nurse_hours_vs_state, rn_hours_prd, weekend_ratio,
                                   agency_share, share_days_without_rn
-                           FROM model_table_staffing WHERE year <= 2025""").df()
+                           FROM model_table_staffing WHERE year <= {int(last_year)}""").df()
     df = df.merge(extra, on=["home_id", "inspection_date"], how="left", validate="1:1")
     df["log_residents"] = np.log(df.avg_residents)
     df["staffing_missing"] = df.nurse_hours_prd.isna().astype(int)
     # Fill gaps with the typical TRAINING value; the flag tells the model it was a guess
-    typical = df[df.year <= 2024][SIZE + STAFF].median()
+    typical = df[df.year <= train_through][SIZE + STAFF].median()
     df[SIZE + STAFF] = df[SIZE + STAFF].fillna(typical)
     return df
 

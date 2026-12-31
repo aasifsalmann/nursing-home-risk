@@ -15,9 +15,9 @@ from sklearn.preprocessing import StandardScaler
 TOP = 0.10  # inspectors can only look closely at some homes: assume 10%
 
 
-def load():
+def load(last_year=2025):  # only the final test (07) asks for 2026
     con = duckdb.connect("data/nursing.duckdb", read_only=True)
-    df = con.execute("""SELECT * FROM model_table WHERE year <= 2025
+    df = con.execute(f"""SELECT * FROM model_table WHERE year <= {int(last_year)}
                         ORDER BY home_id, inspection_date""").df()
     # log1p squeezes big counts: going 0 -> 5 violations matters more than 40 -> 45
     df["log_prev_violations"] = np.log1p(df.prev_violations)
