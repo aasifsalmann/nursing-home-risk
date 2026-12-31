@@ -72,6 +72,21 @@ The model takes the same national mix of homes and estimates their average chanc
 
 The table shows six examples from the 38 states with at least 100 inspections. Utah and Arizona are the highest and lowest, and both have few inspections, so their exact rates are uncertain. The model pulls small states slightly toward the average, which is why Arizona's adjusted rate is above its actual one.
 
+## Side question: do for-profit homes get more serious violations?
+Slightly, and the gap goes away once homes are compared at the same size and staffing (18,900 inspections, 2023-2025).
+
+| Comparison | For-profit | Nonprofit | Gap in points (95% range) |
+|---|---|---|---|
+| Actual rates | 13.1% | 11.1% | +2.0 |
+| Same states | 13.0% | 11.1% | +1.9 (+0.4 to +3.1) |
+| Same states and size | 12.7% | 12.0% | +0.8 (-0.8 to +2.0) |
+| Same states, size and staffing | 12.4% | 13.3% | -0.9 (-2.6 to +0.6) |
+
+- **For-profit homes are bigger and have fewer nurse hours.** The typical one has 80 residents and 3.5 nurse hours per resident per day, against 59 and 4.2 at nonprofits.
+- **This does not mean ownership is irrelevant.** Owners choose staffing levels, so lower staffing may be part of how ownership matters. This data cannot settle that.
+- **Location matters far more.** The ownership gap is about 2 points. The gap between the highest and lowest states is over 30.
+- Ownership is as of November 2026, so some homes had a different owner when inspected.
+
 ## How it avoids using the future
 - Every input uses only records dated before the inspection.
 - Staffing files come out months late, so each inspection sees only the newest file that was already public.
@@ -105,10 +120,11 @@ python scripts/05_staffing_model.py
 python scripts/06_states.py
 python scripts/07_final_test.py final
 python scripts/08_errors.py
+python scripts/11_ownership.py
 python scripts/09_dashboard_data.py
 python scripts/10_build_dashboard.py "C:/Users/you/Documents/NursingHomeRisk"
 ```
 
-Checks: `check_03.py features`, `check_03.py model`, `check_05.py`, `check_05_auc.py`, `check_06.py`, `check_07.py` and `check_09.py` in `scripts/`.
+Checks: `check_03.py features`, `check_03.py model`, `check_05.py`, `check_05_auc.py`, `check_06.py`, `check_07.py`, `check_09.py` and `check_11.py` in `scripts/`.
 
 **Tools:** SQL (DuckDB), Python, pandas, scikit-learn, Power BI (DAX)
